@@ -1,35 +1,32 @@
 {
   "name": "envars",
   "version": "0.1.0",
-  "description": "well-behaved environmental variable",
+  "description": "extensible, expressive env.",
   "type": "module",
   "main": "envars.js",
-  "exports": { ".": "./envars.js" },
-  "directories": {
-    "test": "test"
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./envars.js"
+    }
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test \"test/**/*.test.js\""
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nicholaswmin/envars.git"
   },
   "keywords": [
-    "envvar",
     "environmental",
     "variable",
     "config"
   ],
   "author": "nicholaswmin",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/nicholaswmin/envars/issues"
-  },
-  "homepage": "https://github.com/nicholaswmin/envars#readme",
   "sideEffects": false,
   "engines": {
-    "node": ">=18"
+    "node": "26.x"
   },
   "types": "index.d.ts",
   "files": [
