@@ -1,5 +1,3 @@
-# Envars Environment Variables
-
 [![Tests][test-badge]][test-workflow]
 
 Envars reads and validates environment settings without dependencies.
