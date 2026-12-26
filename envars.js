@@ -75,14 +75,14 @@ export class Setting {
   }
 
   check(predicate, ErrorType, message) {
-    return this._step(value => {
+    return this.step(value => {
       if (!predicate(value))
         throw new ErrorType(`${this.#name} ${message}`)
       return value
     })
   }
 
-  _step(step) {
+  step(step) {
     this.#steps.push(step)
     return this
   }
@@ -105,7 +105,7 @@ export class Number extends Setting {
 
   constructor(name, value) {
     super(name, value)
-    this._step(globalThis.Number)
+    this.step(globalThis.Number)
       .check(globalThis.Number.isFinite, TypeError, 'must be a number')
   }
 

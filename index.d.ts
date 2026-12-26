@@ -22,7 +22,7 @@ export class Setting<Value = string> {
   default(value: Value): this & { readonly [defaulted]: true }
   oneOf(values: readonly Value[]): this
   check(predicate: (value: Value) => boolean, error: ErrorType, message: string): this
-  protected _step(step: (value: string | Value) => Value): this
+  protected step(step: (value: string | Value) => Value): this
 }
 
 export class String extends Setting<string> {}

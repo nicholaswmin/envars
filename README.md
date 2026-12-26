@@ -56,7 +56,7 @@ To create a new primitive:
 
 1. Extend `Setting`, ensuring you `Setting.register(this)` your new type.
 2. Call `super(name, value)` in the constructor.
-3. Add a conversion with `_step()` and checks with `.check()` as needed.
+3. Add a conversion with `step()` and checks with `.check()` as needed.
 
 ```js
 import { Setting } from 'envars'
@@ -66,7 +66,7 @@ class Flag extends Setting {
 
   constructor(name, value) {
     super(name, value)
-    this._step(value => ({ true: true, false: false })[value])
+    this.step(value => ({ true: true, false: false })[value])
       .check(value => typeof value === 'boolean',
         TypeError, 'must be true or false')
   }
@@ -78,7 +78,7 @@ class BigInteger extends Setting {
   constructor(name, value) {
     super(name, value)
     this.check(value => /^-?\d+$/.test(value), TypeError, 'must be an integer')
-      ._step(BigInt)
+      .step(BigInt)
   }
 }
 ```
