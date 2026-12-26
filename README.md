@@ -1,76 +1,115 @@
 # Envars Environment Variables
 
-Small, dependency‑free helpers for sane environment variables.
-Parse, validate, and derive config with tiny schema functions.
+[![Tests][test-badge]][test-workflow]
 
-## Requirements
-
-- Node 18+ (uses the built‑in `node:test` runner)
+Envars reads and validates environment settings without dependencies.
 
 ## Install
 
 ```sh
-npm install envars
+npm i https://github.com/nicholaswmin/envars
 ```
 
 ## Usage
 
 ```js
-import envars, { _vars } from 'envars'
+import { envars } from 'envars'
 
-const schema = {
-  PORT: (v, { PORT = 3000 }) =>
-    v === undefined
-      ? PORT
-      : !Number.isInteger(+v) || +v < 0 || +v > 65535
-        ? new RangeError('PORT must be an integer 0–65535')
-        : +v,
+const config = envars(process.env, env => ({
+  server: {
+    port: env.number('PORT').default(3000).int().min(1).max(65535)
+  },
+  mode: env.string('NODE_ENV').oneOf(['development', 'production']),
+  token: env.string('API_TOKEN').optional()
+}))
+```
 
-  CPUS: v =>
-    v === undefined
-      ? 4
-      : !Number.isInteger(+v) || +v < 1 || +v > 64
-        ? new RangeError('CPUS must be an integer 1–64')
-        : +v,
+- Keys are assumed to be required unless marked `.optional()`.
+- Errors are composed into an `AggregateError`.
 
-  PROXY: v =>
-    v === undefined
-      ? new TypeError('PROXY is required')
-      : /^https?:\/\//.test(v)
-        ? v
-        : new TypeError('PROXY must start with http:// or https://'),
+### Adding a one-off rule
 
-  TLS: v =>
-    v === undefined
-      ? false
-      : v === true || v === 'true' || v === '1'
-        ? true
-        : v === false || v === 'false' || v === '0'
-          ? false
-          : new TypeError('TLS must be boolean')
+Add a rule at the setting with `.check()`.
+
+```js
+env.string('BUCKET')
+  .check(value => !value.includes('.'), TypeError, 'must not contain dots')
+```
+
+## Extend with own types
+
+Extend a type and add methods.
+
+```js
+import { Number, Setting } from 'envars'
+
+class Port extends Number {
+  static { Setting.register(this) }
+
+  unprivileged() {
+    return this.int().min(1024).max(65535)
+  }
+}
+```
+
+### Creating a value type
+
+To create a new primitive:
+
+1. Extend `Setting`, ensuring you `Setting.register(this)` your new type.
+2. Call `super(name, value)` in the constructor.
+3. Add a conversion with `_step()` and checks with `.check()` as needed.
+
+```js
+import { Setting } from 'envars'
+
+class Flag extends Setting {
+  static { Setting.register(this) }
+
+  constructor(name, value) {
+    super(name, value)
+    this._step(value => ({ true: true, false: false })[value])
+      .check(value => typeof value === 'boolean',
+        TypeError, 'must be true or false')
+  }
 }
 
-// From process.env (default)
-const conf = envars(schema, { PORT: 8080 })
+class BigInteger extends Setting {
+  static { Setting.register(this) }
 
-// From an explicit source
-const from = _vars(
-  { PROXY: 'http://localhost:8080', CPUS: '8', TLS: '1' },
-  schema,
-  { PORT: 8080 }
-)
+  constructor(name, value) {
+    super(name, value)
+    this.check(value => /^-?\d+$/.test(value), TypeError, 'must be an integer')
+      ._step(BigInt)
+  }
+}
+```
+
+> **note**: adds new `env.biginteger(name)` and `env.flag(name)` validators.
+
+### Typing a custom type
+
+In TypeScript, declare the new method on `Env`.
+
+```ts
+declare module 'envars' {
+  interface Env {
+    port(name: string): Port
+  }
+}
 ```
 
 ## Testing
 
-- Uses Node’s built‑in test runner. Keep tests focused and small.
-
 ```sh
-node --test
+npm test
 ```
 
 ## License
 
-MIT
+[nicholaswmin] · 2026 · [MIT]
 
-[node-test]: https://nodejs.org/api/test.html
+[test-badge]: https://github.com/nicholaswmin/envars/actions/workflows/test.yml/badge.svg
+[test-workflow]: https://github.com/nicholaswmin/envars/actions/workflows/test.yml
+[nicholaswmin]: https://github.com/nicholaswmin
+[MIT]: LICENSE
